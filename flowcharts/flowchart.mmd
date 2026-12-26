@@ -1,1 +1,30 @@
-
+flowchart TD
+    A(["START"]) --> B["/INPUT: bird_count, age_weeks, mixing_days/"]
+    B --> C{"Valid inputs? birds > 0, age 0-100, days 1-60"}
+    C -->|NO| D["/OUTPUT: Invalid input error/"]
+    D --> E(["STOP"])
+    C -->|YES| F{"age_weeks <= 6?"}
+    F -->|YES| G["Starter: intake=0.035 kg, P=20%, Ca=1.0%, E=60%, F=4.0%"]
+    F -->|NO| H{"age_weeks <= 15?"}
+    H -->|YES| I["Grower: intake=0.065 kg, P=16%, Ca=1.2%, E=62%, F=5.0%"]
+    H -->|NO| J{"age_weeks <= 18?"}
+    J -->|YES| K["Pre-Lay: intake=0.085 kg, P=17%, Ca=2.5%, E=60%, F=4.5%"]
+    J -->|NO| L["Layer: intake=0.115 kg, P=16%, Ca=3.8%, E=58%, F=4.5%"]
+    G --> M["daily_feed = bird_count * intake; total_feed = 0; day = 1"]
+    I --> M
+    K --> M
+    L --> M
+    M --> N{"day <= mixing_days?"}
+    N -->|YES| O["total_feed = total_feed + daily_feed; day = day + 1"]
+    O --> N
+    N -->|NO| N1["Compute nutrients: protein, calcium, energy, fiber kg"]
+    N1 --> Q{"mixing_days > 14?"}
+    Q -->|YES| R["spoilage = WARN_14D"]
+    Q -->|NO| S["spoilage = OK"]
+    R --> T{"Transition or age >= 80?"}
+    S --> T
+    T -->|YES| U["advisory = WARN"]
+    T -->|NO| V["advisory = NONE"]
+    U --> W["/OUTPUT: stage, daily_feed, total_feed, nutrients, flags/"]
+    V --> W
+    W --> X(["END"])
